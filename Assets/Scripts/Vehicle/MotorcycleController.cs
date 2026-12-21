@@ -44,10 +44,15 @@ public class MotorcycleController : MonoBehaviour
     private bool wheelieHeld;
     private bool wheelieActive;
     private int currentGear;
+    private float engineRpm;
+    private bool clutchHeld;
+    private float clutchKickTimer;
 
     public float SpeedKmh => body == null ? 0f : body.velocity.magnitude * 3.6f;
     public bool IsWheelieActive => wheelieActive;
-    public int CurrentGear => currentGear + 1;\n    public float EngineRpm => engineRpm;\n    public bool IsClutchHeld => clutchHeld;
+    public int CurrentGear => currentGear + 1;
+    public float EngineRpm => engineRpm;
+    public bool IsClutchHeld => clutchHeld;
 
     private void Awake()
     {
@@ -60,7 +65,8 @@ public class MotorcycleController : MonoBehaviour
         body.constraints = RigidbodyConstraints.FreezeRotationZ;
         body.maxAngularVelocity = 7f;
 
-        currentGear = Mathf.Clamp(startingGear - 1, 0, gearPull.Length - 1);\n        engineRpm = idleRpm;
+        currentGear = Mathf.Clamp(startingGear - 1, 0, gearPull.Length - 1);
+        engineRpm = idleRpm;
     }
 
     public void SetThrottle(float value) => throttle = Mathf.Clamp(value, -1f, 1f);
@@ -143,7 +149,8 @@ public class MotorcycleController : MonoBehaviour
         if (wheelieActive)
         {
             float error = Mathf.Clamp(targetPitch - pitch, -maxWheelieAngle, maxWheelieAngle);
-            float clutchAssist = clutchKickTimer > 0f ? clutchLaunchTorque * (clutchKickTimer / Mathf.Max(0.01f, clutchLaunchDuration)) : 0f;\n            float torque = (error * wheelieTorqueGain * gearFactor) - pitchRate * wheelieDamping - clutchAssist;
+            float clutchAssist = clutchKickTimer > 0f ? clutchLaunchTorque * (clutchKickTimer / Mathf.Max(0.01f, clutchLaunchDuration)) : 0f;
+            float torque = (error * wheelieTorqueGain * gearFactor) - pitchRate * wheelieDamping - clutchAssist;
             body.AddRelativeTorque(Vector3.right * torque, ForceMode.Acceleration);
 
             if (pitch < -maxWheelieAngle)
