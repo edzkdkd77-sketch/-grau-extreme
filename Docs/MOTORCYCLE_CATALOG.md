@@ -3,7 +3,7 @@
 Este documento registra as motos desejadas para o GRAU EXTREME. A lista é o catálogo planejado, não uma confirmação de que todos os modelos já estejam modelados ou disponíveis no protótipo.
 
 ## Primeira moto jogável
-- **Triumph Tiger Sport** — primeira moto disponível no jogo. A geração/versão exata ainda será definida com referência visual.
+- **Triumph Tiger Sport** — primeira moto jogável planejada. A foto enviada pelo usuário é a referência visual inicial; a geração exata ainda precisa ser confirmada.
 
 ## Motos solicitadas
 
@@ -44,6 +44,17 @@ Este documento registra as motos desejadas para o GRAU EXTREME. A lista é o cat
 - O áudio deve reagir à rotação do motor, acelerador, marcha e velocidade, com transições suaves e sem cortes bruscos.
 - Priorizar gravações próprias ou bibliotecas de áudio licenciadas. Não reutilizar gravações protegidas sem autorização.
 - Até existir autorização/licença para reproduzir marcas, logotipos e modelos comerciais, usar nomes e identidades fictícias no jogo e tratar as motos reais apenas como referência de design e som.
+
+## Primeira moto: Tiger Sport
+
+A Tiger Sport será a moto usada para validar a primeira experiência jogável. A implementação deve prever:
+
+- Modelo 3D próprio, baseado na foto de referência e otimizado para Android.
+- Painel/HUD inspirado no painel da versão exata, a confirmar com foto.
+- Perfil de áudio exclusivo, com gravações licenciadas ou produzidas para o projeto.
+- Curva de resposta de RPM e áudio ajustada ao comportamento da moto de referência.
+
+O script `MotorcycleAudioController.cs` prepara a camada de reprodução: loop do motor, partida, troca de marcha e desaceleração. Ele precisa receber arquivos de áudio adequados no Inspector; não inclui gravações reais nem gera o som por conta própria.
 
 ## Estado de produção
 
