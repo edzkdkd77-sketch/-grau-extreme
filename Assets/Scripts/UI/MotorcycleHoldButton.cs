@@ -1,0 +1,41 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+public class MotorcycleHoldButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+{
+    public enum ControlAction { Accelerate, Reverse, Brake, Left, Right, Wheelie }
+
+    [SerializeField] private MotorcycleController motorcycle;
+    [SerializeField] private ControlAction action;
+
+    public void OnPointerDown(PointerEventData eventData) => Apply(true);
+    public void OnPointerUp(PointerEventData eventData) => Apply(false);
+    public void OnPointerExit(PointerEventData eventData) => Apply(false);
+
+    private void Apply(bool pressed)
+    {
+        if (motorcycle == null) return;
+
+        switch (action)
+        {
+            case ControlAction.Accelerate:
+                motorcycle.SetThrottle(pressed ? 1f : 0f);
+                break;
+            case ControlAction.Reverse:
+                motorcycle.SetThrottle(pressed ? -1f : 0f);
+                break;
+            case ControlAction.Brake:
+                motorcycle.SetBraking(pressed);
+                break;
+            case ControlAction.Left:
+                motorcycle.SetSteering(pressed ? -1f : 0f);
+                break;
+            case ControlAction.Right:
+                motorcycle.SetSteering(pressed ? 1f : 0f);
+                break;
+            case ControlAction.Wheelie:
+                motorcycle.SetWheelie(pressed);
+                break;
+        }
+    }
+}
