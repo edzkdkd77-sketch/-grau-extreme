@@ -1,26 +1,23 @@
-# Câmbio e grau em baixa velocidade
+# Câmbio, embreagem e grau
 
-O protótipo agora prevê um câmbio manual arcade de cinco marchas e resposta de empinar ajustada por marcha.
+O protótipo inclui câmbio manual arcade de cinco marchas, botão de grau e uma embreagem com resposta de arrancada.
 
-## Comportamento desejado
-- Botões de subir e reduzir marcha no HUD.
-- Marchas baixas têm mais força de tração e facilitam levantar a frente.
-- Marchas altas priorizam velocidade e exigem mais embalo para iniciar o grau.
-- O botão de empinar funciona em baixa velocidade, a partir de um limite configurável.
-- Para manter a manobra, o jogador precisa continuar acelerando e segurando o botão.
-- Frear ou soltar o acelerador cancela a assistência de empinar.
+## Comportamento da embreagem
+- Segurar a embreagem desacopla a tração da roda traseira.
+- Com a embreagem pressionada e o acelerador acionado, o motor sobe de giro.
+- Soltar a embreagem com o acelerador pressionado dispara um pulso curto de força e torque, ajudando a levantar a dianteira.
+- Tocar e soltar repetidamente a embreagem enquanto acelera produz pulsos separados, criando a sensação de pequenas quicadas.
+- Frear cancela o pulso de arrancada.
 
-## Sensação de peso
-A moto não muda sua massa física real a cada troca de marcha. O controlador altera a resposta de torque e a transferência de peso simulada, fazendo a frente parecer mais leve nas marchas baixas. Isso é mais estável do que alterar Rigidbody.mass durante a pilotagem.
+## Controles
+Adicione ao Canvas um botão de embreagem usando `MotorcycleHoldButton` com a ação `Clutch`. O botão deve chamar `SetClutch(true)` ao pressionar e `SetClutch(false)` ao soltar. Os botões de acelerar, frear, direção, grau e troca de marcha continuam separados.
 
-## Conectar os botões
-Crie dois botões no Canvas:
-- Marcha +: MotorcycleHoldButton, ação GearUp.
-- Marcha -: MotorcycleHoldButton, ação GearDown.
+## Câmbio e sensação
+- Marchas baixas entregam mais força e facilitam levantar a frente.
+- Marchas altas priorizam velocidade.
+- A massa física não muda entre marchas; a resposta de torque é ajustada para transmitir a sensação de frente mais leve nas marchas baixas.
 
-O botão de empinar continua usando a ação Wheelie.
+## Calibração pendente
+Os valores de RPM, força e torque da embreagem são parâmetros iniciais. A sensação final depende de calibrar no Unity com o Rigidbody, colisões e geometria da moto. Esta é uma simulação arcade, não reprodução exata da física ou dos sistemas internos de outro jogo.
 
-## Ajustes
-Os valores de gearPull, gearSpeedLimitKmh, minimumWheelieSpeedKmh e lowGearLiftBonus são parâmetros iniciais. Devem ser calibrados no Unity com testes de aceleração, estabilidade, colisão e retorno da roda dianteira.
-
-Ainda não foi feita validação dentro do Unity nem compilado um APK. A física atual é arcade e simplificada, não uma simulação completa de suspensão e contato das rodas.
+**Importante:** os scripts ainda não foram compilados nem testados no Unity, e não há APK validado.
