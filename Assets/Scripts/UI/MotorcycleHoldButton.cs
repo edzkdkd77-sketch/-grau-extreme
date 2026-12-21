@@ -8,7 +8,7 @@ public class MotorcycleHoldButton : MonoBehaviour, IPointerDownHandler, IPointer
     [SerializeField] private MotorcycleController motorcycle;
     [SerializeField] private ControlAction action;
 
-    public void OnPointerDown(PointerEventData eventData) => Apply(true);
+    public void Configure(MotorcycleController target, ControlAction control)\n    {\n        motorcycle = target;\n        action = control;\n    }\n\n    public void OnPointerDown(PointerEventData eventData) => Apply(true);
     public void OnPointerUp(PointerEventData eventData) => Apply(false);
     public void OnPointerExit(PointerEventData eventData) => Apply(false);
 
