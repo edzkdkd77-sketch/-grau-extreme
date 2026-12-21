@@ -52,6 +52,8 @@ public class MotorcycleController : MonoBehaviour
     public bool IsWheelieActive => wheelieActive;
     public int CurrentGear => currentGear + 1;
     public float EngineRpm => engineRpm;
+    public float MaximumEngineRpm => maxRpm;
+    public float ThrottleInput => throttle;
     public bool IsClutchHeld => clutchHeld;
 
     private void Awake()
@@ -97,10 +99,22 @@ public class MotorcycleController : MonoBehaviour
 
     private void FixedUpdate()
     {
+        UpdateEngineRpm();
+        if (clutchKickTimer > 0f) clutchKickTimer = Mathf.Max(0f, clutchKickTimer - Time.fixedDeltaTime);
         ApplyDrive();
         ApplySteering();
         ApplyWheelieAssist();
         ApplyUprightAssist();
+    }
+
+    private void UpdateEngineRpm()
+    {
+        float speedRatio = Mathf.Clamp01(SpeedKmh / Mathf.Max(1f, gearSpeedLimitKmh[currentGear]));
+        float throttleTarget = Mathf.Lerp(idleRpm, maxRpm * 0.92f, Mathf.Clamp01(throttle));
+        float loadTarget = Mathf.Lerp(idleRpm, throttleTarget, clutchHeld ? 1f : Mathf.Max(0.18f, speedRatio));
+        float rate = loadTarget > engineRpm ? rpmRiseSpeed : rpmFallSpeed;
+        engineRpm = Mathf.MoveTowards(engineRpm, loadTarget, rate * Time.fixedDeltaTime);
+        engineRpm = Mathf.Clamp(engineRpm, idleRpm, maxRpm);
     }
 
     private void ApplyDrive()
