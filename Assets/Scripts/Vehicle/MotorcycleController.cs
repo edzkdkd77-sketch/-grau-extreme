@@ -14,6 +14,15 @@ public class MotorcycleController : MonoBehaviour
     [SerializeField] private float[] gearSpeedLimitKmh = { 28f, 48f, 70f, 92f, 115f };
     [SerializeField] private int startingGear = 1;
 
+    [Header("Clutch and engine")]
+    [SerializeField] private float idleRpm = 1400f;
+    [SerializeField] private float maxRpm = 10500f;
+    [SerializeField] private float rpmRiseSpeed = 6200f;
+    [SerializeField] private float rpmFallSpeed = 4300f;
+    [SerializeField] private float clutchLaunchForce = 10f;
+    [SerializeField] private float clutchLaunchTorque = 8f;
+    [SerializeField] private float clutchLaunchDuration = 0.22f;
+
     [Header("Steering")]
     [SerializeField] private float steeringStrength = 85f;
     [SerializeField] private float leanAngle = 24f;
@@ -38,7 +47,7 @@ public class MotorcycleController : MonoBehaviour
 
     public float SpeedKmh => body == null ? 0f : body.velocity.magnitude * 3.6f;
     public bool IsWheelieActive => wheelieActive;
-    public int CurrentGear => currentGear + 1;
+    public int CurrentGear => currentGear + 1;\n    public float EngineRpm => engineRpm;\n    public bool IsClutchHeld => clutchHeld;
 
     private void Awake()
     {
@@ -51,13 +60,22 @@ public class MotorcycleController : MonoBehaviour
         body.constraints = RigidbodyConstraints.FreezeRotationZ;
         body.maxAngularVelocity = 7f;
 
-        currentGear = Mathf.Clamp(startingGear - 1, 0, gearPull.Length - 1);
+        currentGear = Mathf.Clamp(startingGear - 1, 0, gearPull.Length - 1);\n        engineRpm = idleRpm;
     }
 
     public void SetThrottle(float value) => throttle = Mathf.Clamp(value, -1f, 1f);
     public void SetSteering(float value) => steering = Mathf.Clamp(value, -1f, 1f);
     public void SetBraking(bool value) => braking = value;
     public void SetWheelie(bool value) => wheelieHeld = value;
+
+    public void SetClutch(bool value)
+    {
+        // Releasing a held clutch under throttle creates a short launch pulse.
+        if (clutchHeld && !value && throttle > 0.15f)
+            clutchKickTimer = clutchLaunchDuration;
+
+        clutchHeld = value;
+    }
 
     public void ShiftUp()
     {
@@ -85,7 +103,7 @@ public class MotorcycleController : MonoBehaviour
         float gearLimit = gearSpeedLimitKmh[Mathf.Clamp(currentGear, 0, gearSpeedLimitKmh.Length - 1)] / 3.6f;
         float speedLimit = Mathf.Min(maxSpeedKmh / 3.6f, gearLimit);
 
-        if (throttle > 0f && forwardSpeed < speedLimit)
+        if (!clutchHeld && throttle > 0f && forwardSpeed < speedLimit)
         {
             float pull = gearPull[Mathf.Clamp(currentGear, 0, gearPull.Length - 1)];
             body.AddForce(transform.forward * (throttle * acceleration * pull), ForceMode.Acceleration);
@@ -125,7 +143,7 @@ public class MotorcycleController : MonoBehaviour
         if (wheelieActive)
         {
             float error = Mathf.Clamp(targetPitch - pitch, -maxWheelieAngle, maxWheelieAngle);
-            float torque = (error * wheelieTorqueGain * gearFactor) - pitchRate * wheelieDamping;
+            float clutchAssist = clutchKickTimer > 0f ? clutchLaunchTorque * (clutchKickTimer / Mathf.Max(0.01f, clutchLaunchDuration)) : 0f;\n            float torque = (error * wheelieTorqueGain * gearFactor) - pitchRate * wheelieDamping - clutchAssist;
             body.AddRelativeTorque(Vector3.right * torque, ForceMode.Acceleration);
 
             if (pitch < -maxWheelieAngle)
