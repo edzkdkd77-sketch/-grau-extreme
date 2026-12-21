@@ -115,7 +115,8 @@ public class PrototypeWorldBuilder : MonoBehaviour
         collider.center = new Vector3(0f, 0.05f, 0f);
         collider.size = new Vector3(0.65f, 0.8f, 1.8f);
 
-        bike.AddComponent<MotorcycleController>();
+        MotorcycleController controller = bike.AddComponent<MotorcycleController>();
+        bike.AddComponent<MotorcycleAudioController>();
 
         Material frame = MakeMaterial(new Color(0.12f, 0.14f, 0.18f));
         Material accent = MakeMaterial(new Color(0.85f, 0.12f, 0.08f));
@@ -151,7 +152,11 @@ public class PrototypeWorldBuilder : MonoBehaviour
 
         MotorcycleCameraFollow follow = mainCamera.GetComponent<MotorcycleCameraFollow>();
         if (follow == null) follow = mainCamera.gameObject.AddComponent<MotorcycleCameraFollow>();
-        follow.SetTarget(bike.transform);\n\n        GameObject uiObject = new GameObject("MotorcycleTouchUI");\n        MotorcycleTouchUI touchUI = uiObject.AddComponent<MotorcycleTouchUI>();\n        touchUI.Initialize(bike.GetComponent<MotorcycleController>());
+        follow.SetTarget(bike.transform);
+
+        GameObject uiObject = new GameObject("MotorcycleTouchUI");
+        MotorcycleTouchUI touchUI = uiObject.AddComponent<MotorcycleTouchUI>();
+        touchUI.Initialize(bike.GetComponent<MotorcycleController>());
     }
 
     private GameObject CreatePrimitive(string objectName, PrimitiveType type,
