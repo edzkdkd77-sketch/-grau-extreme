@@ -151,7 +151,7 @@ public class PrototypeWorldBuilder : MonoBehaviour
 
         MotorcycleCameraFollow follow = mainCamera.GetComponent<MotorcycleCameraFollow>();
         if (follow == null) follow = mainCamera.gameObject.AddComponent<MotorcycleCameraFollow>();
-        follow.SetTarget(bike.transform);
+        follow.SetTarget(bike.transform);\n\n        GameObject uiObject = new GameObject("MotorcycleTouchUI");\n        MotorcycleTouchUI touchUI = uiObject.AddComponent<MotorcycleTouchUI>();\n        touchUI.Initialize(bike.GetComponent<MotorcycleController>());
     }
 
     private GameObject CreatePrimitive(string objectName, PrimitiveType type,
