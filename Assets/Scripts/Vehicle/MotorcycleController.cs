@@ -118,7 +118,7 @@ public class MotorcycleController : MonoBehaviour
         float targetPitch = -targetWheelieAngle;
 
         // Lower gears provide stronger rear-wheel pull and a lighter-feeling front end.
-        float gearFactor = lowGearLiftBonus / gearPull[Mathf.Clamp(currentGear, 0, gearPull.Length - 1)];
+        float gearFactor = lowGearLiftBonus * (gearPull[Mathf.Clamp(currentGear, 0, gearPull.Length - 1)] / gearPull[0]);
         gearFactor = Mathf.Clamp(gearFactor, 0.65f, 1.45f);
         wheelieActive = wheelieHeld && SpeedKmh >= minimumWheelieSpeedKmh && !braking && throttle > 0f;
 
