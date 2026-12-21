@@ -9,18 +9,24 @@ public class MotorcycleController : MonoBehaviour
     [SerializeField] private float maxSpeedKmh = 115f;
     [SerializeField] private float brakeStrength = 28f;
 
+    [Header("Manual gearbox")]
+    [SerializeField] private float[] gearPull = { 1.65f, 1.35f, 1.12f, 0.96f, 0.82f };
+    [SerializeField] private float[] gearSpeedLimitKmh = { 28f, 48f, 70f, 92f, 115f };
+    [SerializeField] private int startingGear = 1;
+
     [Header("Steering")]
     [SerializeField] private float steeringStrength = 85f;
     [SerializeField] private float leanAngle = 24f;
 
     [Header("Wheelie arcade handling")]
-    [SerializeField] private float minimumWheelieSpeedKmh = 12f;
+    [SerializeField] private float minimumWheelieSpeedKmh = 3f;
     [SerializeField] private float targetWheelieAngle = 32f;
     [SerializeField] private float wheelieTorqueGain = 5.5f;
     [SerializeField] private float wheelieDamping = 1.8f;
     [SerializeField] private float balanceAssist = 3.5f;
     [SerializeField] private float frontDownTorque = 4f;
     [SerializeField] private float maxWheelieAngle = 48f;
+    [SerializeField] private float lowGearLiftBonus = 1.25f;
 
     private Rigidbody body;
     private float throttle;
@@ -28,9 +34,11 @@ public class MotorcycleController : MonoBehaviour
     private bool braking;
     private bool wheelieHeld;
     private bool wheelieActive;
+    private int currentGear;
 
     public float SpeedKmh => body == null ? 0f : body.velocity.magnitude * 3.6f;
     public bool IsWheelieActive => wheelieActive;
+    public int CurrentGear => currentGear + 1;
 
     private void Awake()
     {
@@ -42,13 +50,26 @@ public class MotorcycleController : MonoBehaviour
         body.collisionDetectionMode = CollisionDetectionMode.Continuous;
         body.constraints = RigidbodyConstraints.FreezeRotationZ;
         body.maxAngularVelocity = 7f;
+
+        currentGear = Mathf.Clamp(startingGear - 1, 0, gearPull.Length - 1);
     }
 
-    // Connect these public methods to the mobile HUD.
     public void SetThrottle(float value) => throttle = Mathf.Clamp(value, -1f, 1f);
     public void SetSteering(float value) => steering = Mathf.Clamp(value, -1f, 1f);
     public void SetBraking(bool value) => braking = value;
     public void SetWheelie(bool value) => wheelieHeld = value;
+
+    public void ShiftUp()
+    {
+        if (currentGear < gearPull.Length - 1 && SpeedKmh > 2f)
+            currentGear++;
+    }
+
+    public void ShiftDown()
+    {
+        if (currentGear > 0 && SpeedKmh < gearSpeedLimitKmh[currentGear - 1] * 1.15f)
+            currentGear--;
+    }
 
     private void FixedUpdate()
     {
@@ -61,12 +82,18 @@ public class MotorcycleController : MonoBehaviour
     private void ApplyDrive()
     {
         float forwardSpeed = Vector3.Dot(body.velocity, transform.forward);
-        float speedLimit = maxSpeedKmh / 3.6f;
+        float gearLimit = gearSpeedLimitKmh[Mathf.Clamp(currentGear, 0, gearSpeedLimitKmh.Length - 1)] / 3.6f;
+        float speedLimit = Mathf.Min(maxSpeedKmh / 3.6f, gearLimit);
 
         if (throttle > 0f && forwardSpeed < speedLimit)
-            body.AddForce(transform.forward * (throttle * acceleration), ForceMode.Acceleration);
+        {
+            float pull = gearPull[Mathf.Clamp(currentGear, 0, gearPull.Length - 1)];
+            body.AddForce(transform.forward * (throttle * acceleration * pull), ForceMode.Acceleration);
+        }
         else if (throttle < 0f && forwardSpeed > -4f)
+        {
             body.AddForce(transform.forward * (throttle * reverseAcceleration), ForceMode.Acceleration);
+        }
 
         if (braking && body.velocity.sqrMagnitude > 0.15f)
             body.AddForce(-body.velocity.normalized * brakeStrength, ForceMode.Acceleration);
@@ -78,7 +105,6 @@ public class MotorcycleController : MonoBehaviour
         float yaw = steering * steeringStrength * speedFactor * Time.fixedDeltaTime;
         body.MoveRotation(body.rotation * Quaternion.Euler(0f, yaw, 0f));
 
-        // Arcade lean is intentionally subtle while the bike is doing a wheelie.
         float lean = wheelieActive ? leanAngle * 0.35f : leanAngle;
         Vector3 localAngular = transform.InverseTransformDirection(body.angularVelocity);
         body.AddRelativeTorque(Vector3.forward * (-steering * lean * speedFactor - localAngular.z * 1.4f),
@@ -91,12 +117,15 @@ public class MotorcycleController : MonoBehaviour
         float pitchRate = transform.InverseTransformDirection(body.angularVelocity).x;
         float targetPitch = -targetWheelieAngle;
 
-        wheelieActive = wheelieHeld && SpeedKmh >= minimumWheelieSpeedKmh && !braking;
+        // Lower gears provide stronger rear-wheel pull and a lighter-feeling front end.
+        float gearFactor = lowGearLiftBonus / gearPull[Mathf.Clamp(currentGear, 0, gearPull.Length - 1)];
+        gearFactor = Mathf.Clamp(gearFactor, 0.65f, 1.45f);
+        wheelieActive = wheelieHeld && SpeedKmh >= minimumWheelieSpeedKmh && !braking && throttle > 0f;
 
         if (wheelieActive)
         {
             float error = Mathf.Clamp(targetPitch - pitch, -maxWheelieAngle, maxWheelieAngle);
-            float torque = error * wheelieTorqueGain - pitchRate * wheelieDamping;
+            float torque = (error * wheelieTorqueGain * gearFactor) - pitchRate * wheelieDamping;
             body.AddRelativeTorque(Vector3.right * torque, ForceMode.Acceleration);
 
             if (pitch < -maxWheelieAngle)
@@ -104,7 +133,6 @@ public class MotorcycleController : MonoBehaviour
         }
         else
         {
-            // Smoothly bring the front down after the player releases the wheelie button.
             float recovery = Mathf.Clamp(-pitch * balanceAssist - pitchRate * wheelieDamping,
                 -frontDownTorque * 3f, frontDownTorque * 3f);
             body.AddRelativeTorque(Vector3.right * recovery, ForceMode.Acceleration);
