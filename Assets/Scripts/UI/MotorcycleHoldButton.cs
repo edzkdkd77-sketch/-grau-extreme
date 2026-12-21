@@ -3,7 +3,7 @@ using UnityEngine.EventSystems;
 
 public class MotorcycleHoldButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
 {
-    public enum ControlAction { Accelerate, Reverse, Brake, Left, Right, Wheelie, GearUp, GearDown }
+    public enum ControlAction { Accelerate, Reverse, Brake, Left, Right, Wheelie, GearUp, GearDown, Clutch }
 
     [SerializeField] private MotorcycleController motorcycle;
     [SerializeField] private ControlAction action;
@@ -35,6 +35,9 @@ public class MotorcycleHoldButton : MonoBehaviour, IPointerDownHandler, IPointer
                 break;
             case ControlAction.Wheelie:
                 motorcycle.SetWheelie(pressed);
+                break;
+            case ControlAction.Clutch:
+                motorcycle.SetClutch(pressed);
                 break;
             case ControlAction.GearUp:
                 if (pressed) motorcycle.ShiftUp();
