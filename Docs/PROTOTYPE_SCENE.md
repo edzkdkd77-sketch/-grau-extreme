@@ -12,7 +12,7 @@ O script `PrototypeWorldBuilder.cs` cria uma área urbana simples usando formas 
 ## Limitações desta versão
 - O cenário é gerado por primitivas e serve apenas para validar escala e circulação.
 - A moto é um bloco visual provisório com um Rigidbody simplificado.
-- O script ainda não cria botões touch. Eles serão conectados numa etapa própria.
+- O script `MotorcycleTouchUI.cs` cria botões touch automaticamente quando a moto provisória é criada, incluindo acelerar, frear, direção, grau, embreagem e troca de marchas.\n- A embreagem pode ser mantida pressionada junto com o acelerador; ao soltar, o controlador aplica um pulso arcade de força e torque.
 - O controlador precisa de ajustes de física e testes de colisão antes de qualquer build Android.
 - O cenário não possui arte final, tráfego, pedestres, áudio ou sistema de missões.
 
